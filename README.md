@@ -47,6 +47,17 @@ graph TD
     Chatbot -->|Triggers Outbound Email Template| Schedule
 ```
 
+### 📸 Application Previews
+
+<div align="center">
+  <img src="assets/dashboard.png" alt="HR Dashboard UI" width="45%" style="margin-right: 5%;">
+  <img src="assets/interview.png" alt="Technical Interview Websocket Timer" width="45%">
+</div>
+<br>
+<div align="center">
+  <img src="assets/candidate.png" alt="Candidate Portal" width="45%">
+</div>
+
 ---
 
 ## 🛠 Technology Choices & Justification
