@@ -18,7 +18,7 @@ class ScreeningState(TypedDict):
     next_question: str
 
 def screen(state: ScreeningState):
-    llm = ChatGoogleGenerativeAI(model="gemini-1.5-pro", temperature=0.3, api_key=settings.GOOGLE_API_KEY)
+    llm = ChatGoogleGenerativeAI(model="gemini-flash-latest", temperature=0.3, api_key=settings.GOOGLE_API_KEY)
     llm_with_struct = llm.with_structured_output(ScreeningResult)
     
     prompt = f"""

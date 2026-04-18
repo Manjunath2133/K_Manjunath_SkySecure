@@ -1,4 +1,4 @@
-from typing import TypedDict, List, Dict
+from typing import TypedDict, List, Dict, Any
 from langgraph.graph import StateGraph, START, END
 from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import BaseModel, Field
@@ -20,7 +20,7 @@ def generate_question(state: InterState):
     if state["turn_count"] >= 3:
         return {"current_question": "DONE"}
         
-    llm = ChatGoogleGenerativeAI(model="gemini-1.5-pro", temperature=0.7, api_key=settings.GOOGLE_API_KEY)
+    llm = ChatGoogleGenerativeAI(model="gemini-flash-latest", temperature=0.7, api_key=settings.GOOGLE_API_KEY)
     
     prompt = f"""
     You are a technical interviewer for a software engineering position.
@@ -38,7 +38,7 @@ def evaluate_answer(state: InterState):
     if state["current_question"] == "DONE" or not state["current_answer"]:
         return {}
         
-    llm = ChatGoogleGenerativeAI(model="gemini-1.5-pro", temperature=0, api_key=settings.GOOGLE_API_KEY)
+    llm = ChatGoogleGenerativeAI(model="gemini-flash-latest", temperature=0, api_key=settings.GOOGLE_API_KEY)
     llm_with_struct = llm.with_structured_output(EvalResult)
     
     prompt = f"""
@@ -61,7 +61,9 @@ def evaluate_answer(state: InterState):
     return {
         "evaluations": state.get("evaluations", []) + [new_qa],
         "qa_history": state.get("qa_history", []) + [{"Q": state["current_question"], "A": state["current_answer"]}],
-        "turn_count": state.get("turn_count", 0) + 1
+        "turn_count": state.get("turn_count", 0) + 1,
+        "current_answer": "",
+        "current_question": ""
     }
 
 def should_continue(state: InterState):

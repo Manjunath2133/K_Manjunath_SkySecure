@@ -19,7 +19,7 @@ class ATSState(TypedDict):
     passed: bool
 
 def parse_and_score(state: ATSState):
-    llm = ChatGoogleGenerativeAI(model="gemini-1.5-pro", temperature=0, api_key=settings.GOOGLE_API_KEY)
+    llm = ChatGoogleGenerativeAI(model="gemini-flash-latest", temperature=0, api_key=settings.GOOGLE_API_KEY)
     llm_with_struct = llm.with_structured_output(ATSResult)
     
     prompt = f"""

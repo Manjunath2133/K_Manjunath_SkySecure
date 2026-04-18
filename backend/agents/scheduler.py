@@ -18,7 +18,7 @@ class SchedulerState(TypedDict):
     action_taken: str
 
 async def draft_and_send(state: SchedulerState):
-    llm = ChatGoogleGenerativeAI(model="gemini-1.5-pro", temperature=0, api_key=settings.GOOGLE_API_KEY)
+    llm = ChatGoogleGenerativeAI(model="gemini-flash-latest", temperature=0, api_key=settings.GOOGLE_API_KEY)
     llm_with_struct = llm.with_structured_output(EmailPayload)
     
     prompt = f"""
