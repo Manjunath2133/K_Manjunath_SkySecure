@@ -6,6 +6,12 @@ from typing import List
 
 from core.db import get_db, init_db
 from core.models import Role, Candidate, InterviewRound, ScreeningRound
+from pydantic import BaseModel
+
+class RoleCreate(BaseModel):
+    title: str
+    description: str
+    required_experience: str
 
 app = FastAPI(title="HR Recruitment Agent System")
 
@@ -25,12 +31,29 @@ async def on_startup():
         result = await db.execute(select(Role))
         roles = result.scalars().all()
         if not roles:
-            dummy_role = Role(
-                title="Software Engineer",
-                description="We are looking for a Python backend engineer with LangGraph experience.",
-                required_experience="mid"
-            )
-            db.add(dummy_role)
+            dummy_roles = [
+                Role(
+                    title="AI/Backend Engineer",
+                    description="We are looking for a Python backend engineer with LangGraph and FastAPI experience for AI orchestration.",
+                    required_experience="mid"
+                ),
+                Role(
+                    title="Frontend Developer",
+                    description="Require a skilled Frontend Engineer proficient in Vanilla JavaScript, CSS Glassmorphism, and responsive design.",
+                    required_experience="junior"
+                ),
+                Role(
+                    title="Data Scientist",
+                    description="Seeking a Senior Data Scientist to architect data pipelines and fine-tune large language models.",
+                    required_experience="senior"
+                ),
+                Role(
+                    title="DevOps Engineer",
+                    description="Looking for an experienced DevOps Engineer to manage AWS/GCP deployments, Docker, and CI/CD pipelines.",
+                    required_experience="mid"
+                )
+            ]
+            db.add_all(dummy_roles)
             await db.commit()
         break
 
@@ -43,10 +66,36 @@ async def get_roles(db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Role))
     return result.scalars().all()
 
+@app.post("/roles")
+async def create_role(role_data: RoleCreate, db: AsyncSession = Depends(get_db)):
+    role = Role(
+        title=role_data.title,
+        description=role_data.description,
+        required_experience=role_data.required_experience
+    )
+    db.add(role)
+    await db.commit()
+    await db.refresh(role)
+    return role
+
 @app.get("/candidates")
 async def get_candidates(db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Candidate))
     return result.scalars().all()
+
+@app.delete("/candidates/{candidate_id}")
+async def delete_candidate(candidate_id: int, db: AsyncSession = Depends(get_db)):
+    candidate = await db.get(Candidate, candidate_id)
+    if not candidate:
+        return {"error": "Candidate not found"}
+    
+    # Explicitly clear dependent rounds to prevent Foreign Key constraints
+    await db.execute(InterviewRound.__table__.delete().where(InterviewRound.candidate_id == candidate_id))
+    await db.execute(ScreeningRound.__table__.delete().where(ScreeningRound.candidate_id == candidate_id))
+    
+    await db.delete(candidate)
+    await db.commit()
+    return {"status": "deleted"}
 
 # Agent imports
 from agents.ats_agent import ats_graph, ATSState
@@ -138,8 +187,6 @@ async def websocket_interview(websocket: WebSocket, candidate_id: int, db: Async
             # Evaluate answer via graph
             state = interview_graph.invoke(state)
             
-        await websocket.send_json({"type": "end", "content": "Interview completed."})
-        
         # Save to DB
         total_score = sum(ev["score"] for ev in state["evaluations"]) / max(1, len(state["evaluations"]))
         interview = InterviewRound(
@@ -150,6 +197,8 @@ async def websocket_interview(websocket: WebSocket, candidate_id: int, db: Async
         candidate.stage = "HR Screening"
         db.add(interview)
         await db.commit()
+
+        await websocket.send_json({"type": "end", "content": f"Interview Completed. Final Score: {total_score:.1f}/10!"})
         
     except WebSocketDisconnect:
         pass

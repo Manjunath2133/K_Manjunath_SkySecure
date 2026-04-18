@@ -16,7 +16,7 @@ class Candidate(Base):
     id = Column(Integer, primary_key=True, index=True)
     role_id = Column(Integer, ForeignKey("roles.id"))
     name = Column(String, index=True)
-    email = Column(String, unique=True, index=True)
+    email = Column(String, index=True)
     phone = Column(String)
     resume_text = Column(Text)
     stage = Column(String, default="ATS Review") # ATS Review, Technical Interview, HR Screening, Offer, Rejected
