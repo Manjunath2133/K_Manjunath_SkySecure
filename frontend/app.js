@@ -53,7 +53,12 @@ async function loadDashboard() {
                 <td>${c.email || 'N/A'}</td>
                 <td>${c.stage}</td>
                 <td>${c.ats_score ? c.ats_score.toFixed(1) : '-'}</td>
-                <td><button class="btn-primary" style="padding: 0.5rem">View</button></td>
+                <td>
+                    <div style="display: flex; gap: 0.5rem; align-items: center; justify-content: flex-start;">
+                        <button class="btn-primary" style="padding: 0.5rem" onclick="viewCandidate('${c.name}', '${c.stage}', '${c.email}')">View</button>
+                        <button class="btn-primary" style="padding: 0.5rem; background: var(--danger);" onclick="deleteCandidate(${c.id})">Delete</button>
+                    </div>
+                </td>
             `;
             tbody.appendChild(tr);
         });
@@ -62,6 +67,47 @@ async function loadDashboard() {
     }
 }
 loadDashboard();
+
+document.getElementById('filterStage').addEventListener('change', function() {
+    const filter = this.value;
+    document.querySelectorAll('#candidateTable tbody tr').forEach(row => {
+        const stage = row.cells[2].textContent;
+        row.style.display = (filter === 'All' || stage === filter) ? '' : 'none';
+    });
+});
+
+// Role Creation
+document.getElementById('createRoleForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button');
+    btn.textContent = "Creating...";
+    btn.disabled = true;
+
+    const data = {
+        title: document.getElementById('newRoleTitle').value,
+        required_experience: document.getElementById('newRoleExp').value,
+        description: document.getElementById('newRoleDesc').value
+    };
+
+    try {
+        const response = await fetch('http://localhost:8000/roles', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        });
+        if (response.ok) {
+            document.getElementById('roleResult').style.display = "block";
+            document.getElementById('roleResult').textContent = "Role created successfully! It is now available in the portal.";
+            e.target.reset();
+            // Refresh candidate dropdown to show new role
+            loadDashboard();
+        }
+    } catch(err) {
+        console.error(err);
+    }
+    btn.textContent = "Create Role";
+    btn.disabled = false;
+});
 
 // Candidate Upload
 document.getElementById('uploadForm').addEventListener('submit', async (e) => {
@@ -120,7 +166,8 @@ function startTechnicalInterview(candidateId) {
             document.getElementById('questionBox').textContent = msg.content;
             startTimer();
         } else if (msg.type === 'end') {
-            document.getElementById('questionBox').textContent = "Interview Completed. Thank you.";
+            document.getElementById('questionBox').textContent = msg.content;
+            document.getElementById('questionBox').style.color = "var(--success)";
             answerBox.style.display = 'none';
             document.getElementById('submitAnswerBtn').style.display = 'none';
             stopTimer();
@@ -195,4 +242,20 @@ chatInput.addEventListener('keypress', (e) => {
 chatSocket.onmessage = (event) => {
     const msg = JSON.parse(event.data);
     appendChat(msg.content, 'ai');
+};
+
+window.viewCandidate = function(name, stage, email) {
+    alert(`Candidate Details\n\nName: ${name}\nEmail: ${email}\nCurrent Stage: ${stage}\n\nTip: You can query the HR Chatbot for detailed AI scoring and interview logic on this candidate!`);
+};
+
+window.deleteCandidate = async function(id) {
+    if(!confirm("Are you sure you want to permanently delete this candidate?")) return;
+    try {
+        const res = await fetch(`${API_BASE}/candidates/${id}`, { method: 'DELETE' });
+        if(res.ok) {
+            loadDashboard();
+        }
+    } catch(err) {
+        console.error("Failed to delete candidate", err);
+    }
 };

@@ -27,46 +27,82 @@
                     <h1>HR Dashboard</h1>
                     <p>Real-time analytics and pipeline overview.</p>
                 </header>
-                <div class="dashboard-grid">
-                    <div class="card glass">
-                        <h3>Total Candidates</h3>
-                        <div class="stat" id="stat-total">0</div>
-                    </div>
-                    <div class="card glass">
-                        <h3>Pending ATS</h3>
-                        <div class="stat" id="stat-ats">0</div>
-                    </div>
-                    <div class="card glass">
-                        <h3>Technical Interiews</h3>
-                        <div class="stat" id="stat-interviews">0</div>
-                    </div>
-                </div>
+                
+                <div class="dashboard-layout">
+                    <!-- Left Column: Data -->
+                    <div class="dashboard-main">
+                        <div class="dashboard-grid">
+                            <div class="card glass">
+                                <h3>Total Candidates</h3>
+                                <div class="stat" id="stat-total">0</div>
+                            </div>
+                            <div class="card glass">
+                                <h3>Pending ATS</h3>
+                                <div class="stat" id="stat-ats">0</div>
+                            </div>
+                            <div class="card glass">
+                                <h3>Technical Interiews</h3>
+                                <div class="stat" id="stat-interviews">0</div>
+                            </div>
+                        </div>
 
-                <div class="table-container glass mt-4">
-                    <h3>Pipeline</h3>
-                    <table id="candidateTable">
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Stage</th>
-                                <th>ATS Score</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <!-- Populated dynamically -->
-                        </tbody>
-                    </table>
-                </div>
+                        <div class="table-container glass mt-4">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <h3>Pipeline</h3>
+                                <div style="display:flex; gap:10px;">
+                                    <select id="filterStage" class="input-modern" style="padding:0.25rem;">
+                                        <option value="All">All Stages</option>
+                                        <option value="ATS Review">ATS Review</option>
+                                        <option value="Technical Interview">Technical Interview</option>
+                                        <option value="HR Screening">HR Screening</option>
+                                        <option value="Rejected">Rejected</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <table id="candidateTable" class="mt-2">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Stage</th>
+                                        <th>ATS Score</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
 
-                <!-- Floating Chatbot Widget -->
-                <div class="chatbot-widget glass">
-                    <div class="chat-header">HR Assistant (AI)</div>
-                    <div class="chat-body" id="chatBody"></div>
-                    <div class="chat-footer">
-                        <input type="text" id="chatInput" placeholder="Ask about the pipeline..." />
-                        <button id="sendChat">Send</button>
+                        <!-- Role Management Tool -->
+                        <div class="card glass mt-4">
+                            <h3>Create New Role Listing</h3>
+                            <form id="createRoleForm" class="mt-2" style="display:flex; flex-direction:column; gap:10px;">
+                                <input type="text" id="newRoleTitle" class="input-modern" placeholder="Job Title (e.g., Cloud Architect)" required />
+                                <select id="newRoleExp" class="input-modern" required>
+                                    <option value="">Select Experience Level</option>
+                                    <option value="junior">Junior</option>
+                                    <option value="mid">Mid-level</option>
+                                    <option value="senior">Senior</option>
+                                </select>
+                                <textarea id="newRoleDesc" class="input-modern" placeholder="Paste full Job Description here..." rows="3" required></textarea>
+                                <button type="submit" class="btn-primary">Create Role</button>
+                            </form>
+                            <div id="roleResult" class="mt-2 text-center" style="display:none; color: var(--success);"></div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Assistant -->
+                    <div class="dashboard-sidebar">
+                        <div class="chatbot-widget glass">
+                            <div class="chat-header">HR Assistant (AI)</div>
+                            <div class="chat-body" id="chatBody"></div>
+                            <div class="chat-footer">
+                                <input type="text" id="chatInput" placeholder="Ask about the pipeline..." />
+                                <button id="sendChat">Send</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
